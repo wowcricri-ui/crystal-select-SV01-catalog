@@ -215,7 +215,8 @@ const CATEGORY_INFO = {
   AP:{name:"服飾配件", c1:"#5483A0", c2:"#3B6E8F"},
   ST:{name:"文具用品", c1:"#A1815E", c2:"#8C6D46"},
   LF:{name:"隨身生活", c1:"#6E94BD", c2:"#4F7CAC"},
-  FD:{name:"產地風味", c1:"#A3A86E", c2:"#868C52"}
+  FD:{name:"產地風味", c1:"#A3A86E", c2:"#868C52"},
+  BPS:{name:"訂製服務", c1:"#B8917C", c2:"#A8775E"}
 };
 
 /* TODO：換成晶品官方 LINE 的真實帳號 ID（@開頭），目前是佔位用假帳號 */
@@ -358,7 +359,13 @@ function discountLabel(retail, sale){
   if(pct % 10 === 0) pct = pct / 10;
   return `<span style="font-size:0.65rem;background:var(--vermilion-tint);color:var(--vermilion);padding:2px 6px;border-radius:4px;font-weight:700;margin-left:4px;">${pct}折</span>`;
 }
+/* BPS 訂製服務：價格是「每案」的策劃設計費，不是單品定價 */
+function isService(p){ return categoryOf(p.id)==="BPS"; }
+
 function priceHTML(p){
+  if(isService(p) && p.retail!=null){
+    return `<div class="price">NT$ ${p.retail.toLocaleString()} <small>／案（未稅）</small></div>`;
+  }
   if(p.retail==null && p.sale==null){
     return `<div class="price">洽詢報價 <small>請透過 LINE 詢問</small></div>`;
   }
@@ -368,6 +375,9 @@ function priceHTML(p){
   return `<div class="price">NT$ ${p.retail.toLocaleString()} <small>定價</small></div>`;
 }
 function moqHTML(p){
+  if(isService(p)){
+    return `訂製 ${p.moq!=null ? p.moq+" 個起" : "數量洽詢"}・交期依專案確認`;
+  }
   const moq = p.moq==null ? "洽詢" : p.moq;
   const lead = p.lead==null ? "洽詢" : `${p.lead}天`;
   return `MOQ ${moq}・交期${lead}`;
@@ -488,12 +498,14 @@ async function openModal(id, keepIndex){
         ${p.shelfLife ? `<div><div class="label">保存期限</div><div class="value">${p.shelfLife}</div></div>` : ""}
         <div><div class="label">商品客製選項</div><div class="value">${p.custom||"—"}</div></div>
         <div><div class="label">包裝客製選項</div><div class="value">${p.packaging||"—"}</div></div>
-        <div><div class="label">最小起訂量</div><div class="value">${p.moq!=null?p.moq+' 件':'洽詢'}</div></div>
-        <div><div class="label">交期</div><div class="value">${p.lead!=null?'約 '+p.lead+' 天':'洽詢'}</div></div>
+        <div><div class="label">${isService(p)?'訂製數量':'最小起訂量'}</div><div class="value">${p.moq!=null?(isService(p)?p.moq+' 個起':p.moq+' 件'):'洽詢'}</div></div>
+        <div><div class="label">交期</div><div class="value">${p.lead!=null?'約 '+p.lead+' 天':(isService(p)?'依專案確認':'洽詢')}</div></div>
       </div>
       <div class="price-row" style="border-top:none; padding-top:0; flex-direction:column; align-items:flex-start; gap:4px;">
         ${p.inStock ? `<div style="display:inline-block;background:#1D9E75;color:#fff;font-size:0.72rem;font-weight:700;padding:4px 12px;border-radius:999px;margin-bottom:4px;">● 現貨供應中</div>` : ""}
-        ${p.sale!=null && p.retail!=null
+        ${isService(p) && p.retail!=null
+          ? `<div class="price">NT$ ${p.retail.toLocaleString()} <small>／案（未稅）・策劃設計費，大貨訂單金額達標可全額折抵</small></div>`
+          : p.sale!=null && p.retail!=null
           ? `<div class="price">NT$ ${p.sale.toLocaleString()} <span style="font-size:0.78rem;color:var(--ink-faint);text-decoration:line-through;margin-left:4px;">NT$ ${p.retail.toLocaleString()}</span>${discountLabel(p.retail,p.sale)} <small>定價(建議售價)／企業大量採購請洽詢</small></div>`
           : p.retail!=null
             ? `<div class="price">NT$ ${p.retail.toLocaleString()} <small>定價(建議售價)／企業大量採購請洽詢</small></div>`
