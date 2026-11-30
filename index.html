@@ -428,7 +428,8 @@ function imgFallback(img, catName){
 
 function render(){
   buildFilterBar();
-  const list = PRODUCTS.filter(matches);
+  /* BPS 訂製服務固定排在最後面，其他商品維持 Sheet 上的順序 */
+  const list = PRODUCTS.filter(matches).sort((a,b)=>(isService(a)?1:0)-(isService(b)?1:0));
   document.getElementById("metaRow").textContent = `共 ${PRODUCTS.length} 件商品上架中，目前顯示 ${list.length} 件`;
   const grid = document.getElementById("grid");
   const empty = document.getElementById("emptyState");
