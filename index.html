@@ -360,7 +360,10 @@ function discountLabel(retail, sale){
   return `<span style="font-size:0.65rem;background:var(--vermilion-tint);color:var(--vermilion);padding:2px 6px;border-radius:4px;font-weight:700;margin-left:4px;">${pct}折</span>`;
 }
 /* BPS 訂製服務：價格是「每案」的策劃設計費，不是單品定價 */
-function isService(p){ return categoryOf(p.id)==="BPS"; }
+/* 以「每案」報價的服務：價格顯示「／案」、固定排在最後。
+   其他 BPS 商品（例如選配禮盒）照一般商品顯示。之後有新的服務，把編號加進這個陣列即可。 */
+const SERVICE_IDS = ["BPS-26-001"];
+function isService(p){ return SERVICE_IDS.includes(p.id); }
 
 function priceHTML(p){
   if(isService(p) && p.retail!=null){
