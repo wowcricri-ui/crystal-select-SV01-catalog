@@ -325,14 +325,17 @@ function loadFromSheet(){
 }
 
 /* 主題篩選：商品的「主題標籤」或「次要主題」任一個符合，就會出現在該主題底下。
-   SIDE_THEMES 裡的主題，按鈕固定排在篩選列最後面。 */
-const SIDE_THEMES = ["暖心小禮", "心意澎湃"];  // 依這個順序排在篩選列最後面
+   篩選列依 THEME_ORDER 的固定順序排列；清單以外的新主題，依 Sheet 出現順序接在最後。
+   沒有上架商品的主題不顯示。
+   藝文典藏：藝術家創作、美術館與博物館館藏、文化藝術及 IP 授權衍生商品。 */
+const THEME_ORDER = ["企業識別", "專家會議", "一起走過", "新的開始", "感謝有你",
+                     "島嶼日常", "藝文典藏", "慢漫生活", "暖心小禮", "心意澎湃"];
 
 function buildFilterBar(){
   const allThemes = [...new Set(PRODUCTS.flatMap(p=>[p.theme, p.theme2]).filter(Boolean))];
-  const mainThemes = allThemes.filter(t=>!SIDE_THEMES.includes(t));
-  const sideThemes = SIDE_THEMES.filter(t=>PRODUCTS.some(p=>p.theme===t || p.theme2===t));
-  const themes = ["全部", ...mainThemes, ...sideThemes];
+  const ordered = THEME_ORDER.filter(t=>allThemes.includes(t));
+  const others = allThemes.filter(t=>!THEME_ORDER.includes(t));
+  const themes = ["全部", ...ordered, ...others];
   const bar = document.getElementById("filterBar");
   bar.innerHTML = themes.map(t=>
     `<button class="pill ${t===activeTheme?'active':''}" data-theme="${t}">${t}</button>`
